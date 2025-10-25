@@ -1,0 +1,56 @@
+import SwiftUI
+
+struct SearchableListView: View {
+  @State private var showSearchbar = true
+  @State private var searchText = ""
+  @State private var lastOffset: CGFloat = 0.0
+  
+  var body: some View {
+    NavigationView {
+      ScrollView {
+        LazyVStack {
+          ForEach(0..<50) { item in
+            Text("Item \(item)")
+              .padding()
+              .frame(maxWidth: .infinity)
+              .background(Color(UIColor.secondarySystemBackground))
+              .cornerRadius(8)
+              .padding(.horizontal)
+          }
+        }
+      }
+      .onScrollPhaseChange { oldPhase, newPhase, context in
+        let currentOffset = context.geometry.contentOffset.y
+        let delta = currentOffset - lastOffset
+        
+        // If scrolling down (content moving up) → hide
+        // If scrolling up (content moving down) → show
+        if delta > 5 {
+          withAnimation {
+            showSearchbar = false
+          }
+        } else if delta < -5 {
+          withAnimation {
+            showSearchbar = true
+          }
+        }
+        
+        lastOffset = currentOffset
+      }
+      .safeAreaInset(edge: .top) {
+        if showSearchbar {
+          HStack {
+            Image(systemName: "magnifyingglass")
+            TextField("Search...", text: $searchText)
+              .textFieldStyle(.roundedBorder)
+          }
+          .padding()
+          .background(.ultraThinMaterial)
+          .transition(.move(edge: .top).combined(with: .opacity))
+          .animation(.easeInOut, value: showSearchbar)
+        }
+      }
+      .navigationTitle("My App")
+    }
+  }
+}
